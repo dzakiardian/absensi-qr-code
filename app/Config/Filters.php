@@ -1,13 +1,10 @@
 <?php
-
 namespace Config;
-
 use CodeIgniter\Filters\CSRF;
 use CodeIgniter\Filters\DebugToolbar;
 use CodeIgniter\Filters\Honeypot;
 use CodeIgniter\Filters\InvalidChars;
 use CodeIgniter\Filters\SecureHeaders;
-
 class Filters extends \CodeIgniter\Config\Filters
 {
     /**
@@ -27,7 +24,6 @@ class Filters extends \CodeIgniter\Config\Filters
         'pagecache'     => \CodeIgniter\Filters\PageCache::class,
         'performance'   => \CodeIgniter\Filters\PerformanceMetrics::class,
     ];
-
     /**
      * List of filter aliases that are always
      * applied before and after every request.
@@ -35,7 +31,14 @@ class Filters extends \CodeIgniter\Config\Filters
     public array $globals = [
         'before' => [
             'honeypot',
-            'login'
+            'login' => [
+                'except' => [
+                    '/',
+                    'scan',
+                    'scan/*',
+                    'scan/cek'
+                ]
+            ]
             // 'csrf',
             // 'invalidchars',
         ],
@@ -45,7 +48,6 @@ class Filters extends \CodeIgniter\Config\Filters
             // 'secureheaders',
         ],
     ];
-
     /**
      * List of filter aliases that works on a
      * particular HTTP method (GET, POST, etc.).
@@ -55,10 +57,9 @@ class Filters extends \CodeIgniter\Config\Filters
      *
      * If you use this, you should disable auto-routing because auto-routing
      * permits any HTTP method to access a controller. Accessing the controller
-     * with a method you don’t expect could bypass the filter.
+     * with a method you don't expect could bypass the filter.
      */
     public array $methods = [];
-
     /**
      * List of filter aliases that should run on any
      * before or after URI patterns.
@@ -67,9 +68,20 @@ class Filters extends \CodeIgniter\Config\Filters
      * 'isLoggedIn' => ['before' => ['account/*', 'profiles/*']]
      */
     public array $filters = [
-        'login' => ['before' => ['admin/', 'admin/*', 'register/']]
+        'login' => [
+            'before' => ['admin/', 'admin/*', 'register/'],
+            'except' => [
+                '/',
+                'scan',
+                'scan/*',
+                'scan/cek'
+            ],
+            'csrf' => [
+        'before' => ['admin/*'], // Enable CSRF untuk admin
+        'except' => ['admin/guru/generateCSVObjectPost', 'admin/guru/importCSVItemPost'] // Kecuali route ini
+    ],
+        ]
     ];
-
     public array $required = [
         'before' => [
             'forcehttps', // Force Global Secure Requests
@@ -81,4 +93,4 @@ class Filters extends \CodeIgniter\Config\Filters
             'toolbar',     // Debug Toolbar
         ],
     ];
-}
+}  

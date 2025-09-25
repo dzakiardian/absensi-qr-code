@@ -56,10 +56,10 @@ class UploadModel extends BaseModel
     }
 
      //upload CSV file
-     public function uploadCSVFile($inputName)
-     {
-         return $this->upload($inputName, 'uploads/tmp/', 'temp_', ['csv']);
-     }
+    //  public function uploadCSVFile($inputName)
+    //  {
+    //      return $this->upload($inputName, 'uploads/tmp/', 'temp_', ['csv']);
+    //  }
 
     //check allowed file types
     public function checkAllowedFileTypes($fileName, $allowedTypes)
@@ -92,4 +92,62 @@ class UploadModel extends BaseModel
         }
         return false;
     }
+
+
+    public function generateCSVObjectPost()
+{
+    try {
+        $uploadModel = new UploadModel();
+        // Delete old txt files
+        $files = glob(FCPATH . 'uploads/tmp/*.txt');
+        if (!empty($files)) {
+            foreach ($files as $item) {
+                @unlink($item);
+            }
+        }
+
+        $file = $uploadModel->uploadCSVFile('file');
+        if (!empty($file) && !empty($file['path'])) {
+            // Log file path sementara
+            log_message('error', 'CSV File Path: ' . $file['path']);
+
+            $obj = $this->generateCSVObject($file['path']);
+
+            if (!empty($obj)) {
+                $data = [
+                    'result' => 1,
+                    'numberOfItems' => $obj->numberOfItems,
+                    'txtFileName' => $obj->txtFileName,
+                ];
+                echo json_encode($data);
+                return;
+            }
+        }
+
+        echo json_encode(['result' => 0]);
+    } catch (\Throwable $e) {
+        log_message('error', 'CSV Upload Error: ' . $e->getMessage());
+        log_message('error', $e->getTraceAsString());
+        echo json_encode(['result' => 0, 'message' => 'Internal Server Error']);
+    }
+}
+
+// Contoh UploadModel yang benar
+public function uploadCSVFile($fieldName)
+{
+    $file = $this->request->getFile($fieldName);
+    
+    if (!$file || !$file->isValid()) {
+        return null;
+    }
+    
+    $newName = $file->getRandomName();
+    $file->move(FCPATH . 'uploads/', $newName);
+    
+    return [
+        'path' => 'uploads/' . $newName,
+        'name' => $newName
+    ];
+}
+
 }

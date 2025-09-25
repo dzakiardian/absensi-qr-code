@@ -25,7 +25,7 @@ $routes->set404Override();
 
 /*
  * --------------------------------------------------------------------
- * Route Definitions
+ * Route Definitionswaktu
  * --------------------------------------------------------------------
  */
 
@@ -34,15 +34,23 @@ $routes->set404Override();
 
 // Scan
 $routes->get('/', 'Scan::index');
+$routes->get('scan/(:any)', 'Scan::index');
+$routes->get('scan', 'Scan::index');
+$routes->post('scan/cek', 'Scan::cekKode');
 
-$routes->group('scan', function (RouteCollection $routes) {
-   $routes->get('', 'Scan::index');
-   $routes->get('masuk', 'Scan::index/Masuk');
-   $routes->get('pulang', 'Scan::index/Pulang');
 
-   $routes->post('cek', 'Scan::cekKode');
-});
+$routes->get('admin/guru/download-template', 'Admin\DataGuru::downloadTemplate');
+$routes->get('admin/guru/import', 'Admin\DataGuru::importCSV');
+$routes->post('admin/guru/import', 'Admin\DataGuru::importCSV');
+// Config/Routes.php or wherever your routes are defined
+$routes->get('admin/guru/download-template', 'Admin\DataGuru::downloadTemplate');
+$routes->get('admin/guru/import', 'Admin\DataGuru::importCSV');
+$routes->post('admin/guru/import', 'Admin\DataGuru::importCSV');
+$routes->get('admin/guru/import', 'Admin\DataGuru::importCSV');
 
+$routes->post('admin/guru/generateCSVObjectPost', 'Admin\DataGuru::generateCSVObjectPost');
+$routes->post('admin/guru/importCSVItemPost', 'Admin\DataGuru::importCSVItemPost');
+$routes->get('admin/guru/download-template', 'Admin\DataGuru::downloadTemplate');
 
 
 // Admin
@@ -51,6 +59,10 @@ $routes->group('admin', function (RouteCollection $routes) {
    $routes->get('', 'Admin\Dashboard::index');
    $routes->get('dashboard', 'Admin\Dashboard::index');
 
+      // Attendance Settings
+      $routes->get('attendance-settings', 'Admin\AttendanceSettings::index');
+      $routes->post('attendance-settings/update', 'Admin\AttendanceSettings::update');
+      
    // Kelas
    $routes->group('kelas', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
       $routes->get('/', 'KelasController::index');
@@ -107,6 +119,7 @@ $routes->group('admin', function (RouteCollection $routes) {
    $routes->post('guru/edit', 'Admin\DataGuru::updateGuru');
    // admin hapus data guru
    $routes->delete('guru/delete/(:any)', 'Admin\DataGuru::delete/$1');
+   // Config/Routes.php or wherever your routes are defined
 
 
    // admin lihat data absen siswa
@@ -140,7 +153,7 @@ $routes->group('admin', function (RouteCollection $routes) {
    $routes->post('laporan/siswa', 'Admin\GenerateLaporan::generateLaporanSiswa');
    $routes->post('laporan/guru', 'Admin\GenerateLaporan::generateLaporanGuru');
 
-   // superadmin lihat data petugas
+   // super admin lihat data petugas
    $routes->get('petugas', 'Admin\DataPetugas::index');
    $routes->post('petugas', 'Admin\DataPetugas::ambilDataPetugas');
    // superadmin tambah data petugas

@@ -7,9 +7,11 @@
             <th><b>NIS</b></th>
             <th><b>Nama Siswa</b></th>
             <th><b>Jenis Kelamin</b></th>
+            <th><b>Tanggal lahir</b></th>
             <th><b>Kelas</b></th>
             <th><b>Jurusan</b></th>
             <th><b>No HP</b></th>
+            <th><b>Alamat</b></th>
             <th width="1%"><b>Aksi</b></th>
          </thead>
          <tbody>
@@ -21,9 +23,11 @@
                   <td><?= $value['nis']; ?></td>
                   <td><b><?= $value['nama_siswa']; ?></b></td>
                   <td><?= $value['jenis_kelamin']; ?></td>
+                  <td><?= $value['tgl_lahir']; ?></td>
                   <td><?= $value['kelas']; ?></td>
                   <td><?= $value['jurusan']; ?></td>
                   <td><?= $value['no_hp']; ?></td>
+                  <td><?= $value['alamat']; ?></td>
                   <td>
                      <div class="d-flex justify-content-center">
                         <a title="Edit" href="<?= base_url('admin/siswa/edit/' . $value['id_siswa']); ?>" class="btn btn-primary p-2" id="<?= $value['nis']; ?>">

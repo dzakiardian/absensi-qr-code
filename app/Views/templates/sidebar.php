@@ -20,7 +20,7 @@ switch ($context) {
       break;
 }
 ?>
-<div class="sidebar" data-color="<?= $sidebarColor; ?>" data-background-color="black" data-image="<?= base_url('assets/img/sidebar/sidebar-1.jpg'); ?>">
+<div class="sidebar" data-color="<?= $sidebarColor; ?>" data-background-color="black" data-image="<?= base_url('assets/img/sidebar/sidebar-image.jpg'); ?>">
    <!--
         Tip 1: You can change the color of the sidebar using: data-color="purple | azure | green | orange | danger"
 
@@ -28,7 +28,7 @@ switch ($context) {
     -->
    <div class="logo">
       <a class="simple-text logo-normal">
-         <b>Operator<br>Petugas Absensi</b>
+         <b>Operator<br>Petugas Presensi</b>
       </a>
    </div>
    <div class="sidebar-wrapper">
@@ -42,27 +42,31 @@ switch ($context) {
          <li class="nav-item <?= $context == 'absen-siswa' ? 'active' : ''; ?>">
             <a class="nav-link" href="<?= base_url('admin/absen-siswa'); ?>">
                <i class="material-icons">checklist</i>
-               <p>Absensi Siswa</p>
+               <p>Presensi Siswa</p>
             </a>
          </li>
+         <?php if (user()->toArray()['is_superadmin'] ?? '0' == '1') : ?>
          <li class="nav-item <?= $context == 'absen-guru' ? 'active' : ''; ?>">
             <a class="nav-link" href="<?= base_url('admin/absen-guru'); ?>">
                <i class="material-icons">checklist</i>
-               <p>Absensi Guru</p>
+               <p>Presensi Guru</p>
             </a>
          </li>
+         <?php endif; ?>
          <li class="nav-item <?= $context == 'siswa' ? 'active' : ''; ?>">
             <a class="nav-link" href="<?= base_url('admin/siswa'); ?>">
                <i class="material-icons">person</i>
                <p>Data Siswa</p>
             </a>
          </li>
+         <?php if (user()->toArray()['is_superadmin'] ?? '0' == '1') : ?>
          <li class="nav-item <?= $context == 'guru' ? 'active' : ''; ?>">
             <a class="nav-link" href="<?= base_url('admin/guru'); ?>">
                <i class="material-icons">person_4</i>
                <p>Data Guru</p>
             </a>
          </li>
+         <?php endif; ?>
          <li class="nav-item <?= $context == 'kelas' ? 'active' : ''; ?>">
             <a class="nav-link" href="<?= base_url('admin/kelas'); ?>">
                <i class="material-icons">school</i>
@@ -94,6 +98,13 @@ switch ($context) {
                   <p>Pengaturan</p>
                </a>
             </li>
+            <li class="nav-item <?= (uri_string() == 'admin/attendance-settings') ? 'active' : '' ?>">
+            <a class="nav-link" href="<?= base_url('admin/attendance-settings') ?>">
+               <i class="material-icons">schedule</i>
+               <p>Pengaturan Waktu Absen</p>
+            </a>
+         </li>
+         </li>
          <?php endif; ?>
          <!-- <li class="nav-item active-pro mb-3">
             <a class="nav-link" href="./upgrade.html">

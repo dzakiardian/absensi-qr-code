@@ -31,6 +31,10 @@
                                           <i class="material-icons">add</i> Tambah data guru
                                           <div class="ripple-container"></div>
                                        </a>
+                                       <!-- Add this to Views/admin/data/data-guru.php in the appropriate location -->
+                                       <a href="<?= base_url('admin/guru/import') ?>" class="btn btn-info">
+                                          <i class="material-icons">upload_file</i> Import Data
+                                       </a>
                                     </div>
                                  </div>
                                  <div class="col-12 col-sm-auto nav nav-tabs">

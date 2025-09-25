@@ -98,6 +98,28 @@
                            </div>
                         </div>
                      </div>
+                     <!-- Tambahkan field tanggal lahir setelah jenis kelamin -->
+                     <div class="form-group mt-4">
+                        <label for="tgl_lahir">Tanggal Lahir</label>
+                        <input type="date" id="tgl_lahir" 
+                              class="form-control <?= $validation->getError('tgl_lahir') ? 'is-invalid' : ''; ?>" 
+                              name="tgl_lahir" 
+                              value="<?= old('tgl_lahir') ?? $oldInput['tgl_lahir'] ?? $data['tgl_lahir'] ?? '' ?>">
+                        <div class="invalid-feedback">
+                           <?= $validation->getError('tgl_lahir'); ?>
+                        </div>
+                     </div>
+                     <div class="form-group mt-4">
+                        <label for="unique_code">Tap Kartu RFID</label>
+                        <input type="text" id="unique_code" 
+                              class="form-control <?= $validation->getError('unique_code') ? 'is-invalid' : ''; ?>" 
+                              name="unique_code" 
+                              value="<?= old('unique_code') ?? $oldInput['unique_code'] ?? $data['unique_code'] ?? '' ?>"
+                              placeholder="Tempelkan kartu RFID...">
+                        <div class="invalid-feedback">
+                           <?= $validation->getError('unique_code'); ?>
+                        </div>
+                     </div>
 
                      <div class="form-group mt-5">
                         <label for="hp">No HP</label>
@@ -106,6 +128,15 @@
                            <?= $validation->getError('no_hp'); ?>
                         </div>
                      </div>
+                     <div class="form-group mt-4">
+                     <label for="alamat">Alamat</label>
+                     <textarea id="alamat" name="alamat" rows="3" 
+                           class="form-control <?= $validation->getError('alamat') ? 'is-invalid' : ''; ?>" 
+                           placeholder="Masukkan alamat lengkap"><?= old('alamat') ?? $oldInput['alamat'] ?? $data['alamat'] ?? '' ?></textarea>
+                     <div class="invalid-feedback">
+                        <?= $validation->getError('alamat'); ?>
+                     </div>
+                  </div>
 
                      <button type="submit" class="btn btn-primary btn-block">Simpan</button>
                   </form>

@@ -82,12 +82,33 @@
                            <?= $validation->getError('jk'); ?>
                         </div>
                      </div>
-
+                     <div class="form-group mt-4">
+                        <label for="tgl_lahir">Tanggal Lahir</label>
+                        <input type="date" id="tgl_lahir" 
+                              class="form-control <?= $validation->getError('tgl_lahir') ? 'is-invalid' : ''; ?>" 
+                              name="tgl_lahir" 
+                              value="<?= old('tgl_lahir') ?? $oldInput['tgl_lahir'] ?? '' ?>">
+                        <div class="invalid-feedback">
+                           <?= $validation->getError('tgl_lahir'); ?>
+                        </div>
+                     </div>
                      <div class="form-group mt-4">
                         <label for="alamat">Alamat</label>
                         <input type="text" id="alamat" name="alamat" class="form-control" value="<?= old('alamat') ?? $oldInput['alamat'] ?? '' ?>">
                      </div>
 
+                     <div class="form-group mt-4">
+                        <label for="unique_code">Tap Kartu RFID</label>
+                        <input type="text" id="unique_code" 
+                               class="form-control <?= $validation->getError('unique_code') ? 'is-invalid' : ''; ?>" 
+                               name="unique_code" 
+                               value="<?= old('unique_code') ?? $oldInput['unique_code'] ?? '' ?>"
+                               placeholder="Tempelkan kartu RFID...">
+                        <div class="invalid-feedback">
+                           <?= $validation->getError('unique_code'); ?>
+                        </div>
+                     </div>
+                     
                      <div class="form-group mt-4">
                         <label for="hp">No HP</label>
                         <input type="number" id="hp" name="no_hp" class="form-control <?= $validation->getError('no_hp') ? 'is-invalid' : ''; ?>" placeholder="08969xxx" value="<?= old('no_hp') ?? $oldInput['no_hp'] ?? ''  ?>" required>

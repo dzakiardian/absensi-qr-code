@@ -8,14 +8,16 @@ class SiswaModel extends Model
 {
    protected function initialize()
    {
-      $this->allowedFields = [
-         'nis',
-         'nama_siswa',
-         'id_kelas',
-         'jenis_kelamin',
-         'no_hp',
-         'unique_code'
-      ];
+       $this->allowedFields = [
+           'nis',
+           'nama_siswa',
+           'id_kelas',
+           'jenis_kelamin',
+           'tgl_lahir',
+           'alamat',  // Tambahkan field ini
+           'no_hp',
+           'unique_code'
+       ];
    }
 
    protected $table = 'tb_siswa';
@@ -79,29 +81,34 @@ class SiswaModel extends Model
          ->findAll();
    }
 
-   public function createSiswa($nis, $nama, $idKelas, $jenisKelamin, $noHp)
+   public function createSiswa($nis, $nama, $idKelas, $jenisKelamin, $tglLahir,$alamat, $noHp, $uniqueCode)
    {
-      return $this->save([
-         'nis' => $nis,
-         'nama_siswa' => $nama,
-         'id_kelas' => $idKelas,
-         'jenis_kelamin' => $jenisKelamin,
-         'no_hp' => $noHp,
-         'unique_code' => generateToken()
-      ]);
+       return $this->save([
+           'nis' => $nis,
+           'nama_siswa' => $nama,
+           'id_kelas' => $idKelas,
+           'jenis_kelamin' => $jenisKelamin,
+           'tgl_lahir' => $tglLahir,
+           'alamat' => $alamat,
+           'no_hp' => $noHp,
+           'unique_code' => $uniqueCode
+       ]);
    }
 
-   public function updateSiswa($id, $nis, $nama, $idKelas, $jenisKelamin, $noHp)
-   {
-      return $this->save([
-         $this->primaryKey => $id,
-         'nis' => $nis,
-         'nama_siswa' => $nama,
-         'id_kelas' => $idKelas,
-         'jenis_kelamin' => $jenisKelamin,
-         'no_hp' => $noHp,
-      ]);
-   }
+public function updateSiswa($id, $nis, $nama, $idKelas, $jenisKelamin,$tglLahir, $alamat, $noHp, $uniqueCode)
+{
+    return $this->save([
+        $this->primaryKey => $id,
+        'nis' => $nis,
+        'nama_siswa' => $nama,
+        'id_kelas' => $idKelas,
+        'jenis_kelamin' => $jenisKelamin,
+        'tgl_lahir' => $tglLahir,
+        'alamat' => $alamat,
+        'no_hp' => $noHp,
+        'unique_code' => $uniqueCode
+    ]);
+}
 
    public function getSiswaCountByKelas($kelasId)
    {
@@ -158,31 +165,42 @@ class SiswaModel extends Model
 
    //import csv item
    public function importCSVItem($txtFileName, $index)
-   {
-      $filePath = FCPATH . 'uploads/tmp/' . $txtFileName;
-      $file = fopen($filePath, 'r');
-      $content = fread($file, filesize($filePath));
-      $array = @unserialize($content);
-      if (!empty($array)) {
-         $i = 1;
-         foreach ($array as $item) {
+{
+    $filePath = FCPATH . 'uploads/tmp/' . $txtFileName;
+    $file = fopen($filePath, 'r');
+    $content = fread($file, filesize($filePath));
+    $array = @unserialize($content);
+    if (!empty($array)) {
+        $i = 1;
+        foreach ($array as $item) {
             if ($i == $index) {
-               $data = array();
-               $data['nis'] = getCSVInputValue($item, 'nis', 'int');
-               $data['nama_siswa'] = getCSVInputValue($item, 'nama_siswa');
-               $data['id_kelas'] = getCSVInputValue($item, 'id_kelas', 'int');
-               $data['jenis_kelamin'] = getCSVInputValue($item, 'jenis_kelamin');
-               $data['no_hp'] = getCSVInputValue($item, 'no_hp');
-               $data['unique_code'] = generateToken();
+                $data = array();
+                $data['nis'] = getCSVInputValue($item, 'nis', 'int');
+                $data['nama_siswa'] = getCSVInputValue($item, 'nama_siswa');
+                $data['id_kelas'] = getCSVInputValue($item, 'id_kelas', 'int');
+                
+                // Normalisasi jenis kelamin
+                $jenisKelamin = getCSVInputValue($item, 'jenis_kelamin');
+                if (strtolower($jenisKelamin) == 'laki-laki' || strtolower($jenisKelamin) == 'l') {
+                    $data['jenis_kelamin'] = 'Laki-laki';
+                } else if (strtolower($jenisKelamin) == 'perempuan' || strtolower($jenisKelamin) == 'p') {
+                    $data['jenis_kelamin'] = 'Perempuan';
+                } else {
+                    $data['jenis_kelamin'] = $jenisKelamin; // Gunakan nilai asli jika tidak sesuai format
+                }
+                
+                $data['tgl_lahir'] = getCSVInputValue($item, 'tgl_lahir');  // Tambahkan field ini
+                $data['alamat'] = getCSVInputValue($item, 'alamat');
+                $data['no_hp'] = getCSVInputValue($item, 'no_hp');
+                $data['unique_code'] = getCSVInputValue($item, 'unique_code');
 
-               $this->insert($data);
-               return $data;
+                $this->insert($data);
+                return $data;
             }
             $i++;
-         }
-      }
-   }
-
+        }
+    }
+}
    public function getSiswa($id)
    {
       return $this->where('id_siswa', cleanNumber($id))->get()->getRow();

@@ -6,6 +6,7 @@
             <th><b>NUPTK</b></th>
             <th><b>Nama Guru</b></th>
             <th><b>Jenis Kelamin</b></th>
+            <th><b>Tanggal Lahir</b></th>
             <th><b>No HP</b></th>
             <th><b>Alamat</b></th>
             <th width="1%"><b>Aksi</b></th>
@@ -18,6 +19,7 @@
                   <td><?= $value['nuptk']; ?></td>
                   <td><b><?= $value['nama_guru']; ?></b></td>
                   <td><?= $value['jenis_kelamin']; ?></td>
+                  <td><?= $value['tgl_lahir']; ?></td>
                   <td><?= $value['no_hp']; ?></td>
                   <td><?= $value['alamat']; ?></td>
                   <td>

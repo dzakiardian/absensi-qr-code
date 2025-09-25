@@ -18,28 +18,50 @@ class DataSiswa extends BaseController
 
    protected $siswaValidationRules = [
       'nis' => [
-         'rules' => 'required|max_length[20]|min_length[4]',
-         'errors' => [
-            'required' => 'NIS harus diisi.',
-            'is_unique' => 'NIS ini telah terdaftar.',
-            'min_length[4]' => 'Panjang NIS minimal 4 karakter'
-         ]
+          'rules' => 'required|max_length[20]|min_length[4]',
+          'errors' => [
+              'required' => 'NIS harus diisi.',
+              'is_unique' => 'NIS ini telah terdaftar.',
+              'min_length[4]' => 'Panjang NIS minimal 4 karakter'
+          ]
       ],
       'nama' => [
-         'rules' => 'required|min_length[3]',
-         'errors' => [
-            'required' => 'Nama harus diisi'
-         ]
+          'rules' => 'required|min_length[3]',
+          'errors' => [
+              'required' => 'Nama harus diisi'
+          ]
       ],
       'id_kelas' => [
-         'rules' => 'required',
-         'errors' => [
-            'required' => 'Kelas harus diisi'
-         ]
+          'rules' => 'required',
+          'errors' => [
+              'required' => 'Kelas harus diisi'
+          ]
       ],
       'jk' => ['rules' => 'required', 'errors' => ['required' => 'Jenis kelamin wajib diisi']],
-      'no_hp' => 'required|numeric|max_length[20]|min_length[5]'
-   ];
+      'tgl_lahir' => [         // Tambahkan validasi tanggal lahir
+          'rules' => 'required|valid_date[Y-m-d]',
+          'errors' => [
+              'required' => 'Tanggal lahir harus diisi',
+              'valid_date' => 'Format tanggal lahir tidak valid'
+          ]
+      ],
+      'alamat' => [
+          'rules' => 'required|min_length[5]',
+          'errors' => [
+              'required' => 'Alamat harus diisi',
+              'min_length' => 'Alamat minimal 5 karakter'
+          ]
+      ],
+      'no_hp' => 'required|numeric|max_length[20]|min_length[5]',
+      'unique_code' => [
+          'rules' => 'required|exact_length[10]|is_unique[tb_siswa.unique_code]',
+          'errors' => [
+              'required' => 'Kode RFID harus diisi',
+              'exact_length' => 'Kode RFID harus 10 karakter',
+              'is_unique' => 'Kartu RFID sudah terdaftar'
+          ]
+      ]
+  ];
 
    public function __construct()
    {
@@ -88,45 +110,49 @@ class DataSiswa extends BaseController
       return view('admin/data/create/create-data-siswa', $data);
    }
 
+   // Ubah method saveSiswa
    public function saveSiswa()
-   {
-      // validasi
-      if (!$this->validate($this->siswaValidationRules)) {
-         $kelas = $this->kelasModel->getDataKelas();
+{
+    // validasi
+    if (!$this->validate($this->siswaValidationRules)) {
+        $kelas = $this->kelasModel->getDataKelas();
 
-         $data = [
+        $data = [
             'ctx' => 'siswa',
             'kelas' => $kelas,
             'title' => 'Tambah Data Siswa',
             'validation' => $this->validator,
             'oldInput' => $this->request->getVar()
-         ];
-         return view('/admin/data/create/create-data-siswa', $data);
-      }
+        ];
+        return view('/admin/data/create/create-data-siswa', $data);
+    }
 
-      // simpan
-      $result = $this->siswaModel->createSiswa(
-         nis: $this->request->getVar('nis'),
-         nama: $this->request->getVar('nama'),
-         idKelas: intval($this->request->getVar('id_kelas')),
-         jenisKelamin: $this->request->getVar('jk'),
-         noHp: $this->request->getVar('no_hp'),
-      );
+    // simpan
+    $result = $this->siswaModel->createSiswa(
+        nis: $this->request->getVar('nis'),
+        nama: $this->request->getVar('nama'),
+        idKelas: intval($this->request->getVar('id_kelas')),
+        jenisKelamin: $this->request->getVar('jk'),
+        tglLahir: $this->request->getVar('tgl_lahir'),    // Tambahkan tanggal lahir
+        alamat: $this->request->getVar('alamat'),
+        noHp: $this->request->getVar('no_hp'),
+        uniqueCode: $this->request->getVar('unique_code')
+    );
 
-      if ($result) {
-         session()->setFlashdata([
+    if ($result) {
+        session()->setFlashdata([
             'msg' => 'Tambah data berhasil',
             'error' => false
-         ]);
-         return redirect()->to('/admin/siswa');
-      }
+        ]);
+        return redirect()->to('/admin/siswa');
+    }
 
-      session()->setFlashdata([
-         'msg' => 'Gagal menambah data',
-         'error' => true
-      ]);
-      return redirect()->to('/admin/siswa/create');
-   }
+    session()->setFlashdata([
+        'msg' => 'Gagal menambah data',
+        'error' => true
+    ]);
+    return redirect()->to('/admin/siswa/create');
+}
 
    public function formEditSiswa($id)
    {
@@ -147,56 +173,68 @@ class DataSiswa extends BaseController
       return view('admin/data/edit/edit-data-siswa', $data);
    }
 
-   public function updateSiswa()
-   {
-      $idSiswa = $this->request->getVar('id');
+// Ubah method updateSiswa
+public function updateSiswa()
+{
+    $idSiswa = $this->request->getVar('id');
 
-      $siswaLama = $this->siswaModel->getSiswaById($idSiswa);
+    $siswaLama = $this->siswaModel->getSiswaById($idSiswa);
 
-      if ($siswaLama['nis'] != $this->request->getVar('nis')) {
-         $this->siswaValidationRules['nis']['rules'] = 'required|max_length[20]|min_length[4]|is_unique[tb_siswa.nis]';
-      }
+    if ($siswaLama['nis'] != $this->request->getVar('nis')) {
+        $this->siswaValidationRules['nis']['rules'] = 'required|max_length[20]|min_length[4]|is_unique[tb_siswa.nis]';
+    }
 
-      // validasi
-      if (!$this->validate($this->siswaValidationRules)) {
-         $siswa = $this->siswaModel->getSiswaById($idSiswa);
-         $kelas = $this->kelasModel->getDataKelas();
+    // Update unique_code validation rule if changed
+    if ($siswaLama['unique_code'] != $this->request->getVar('unique_code')) {
+        $this->siswaValidationRules['unique_code']['rules'] = 'required|exact_length[10]|is_unique[tb_siswa.unique_code]';
+    } else {
+        // If not changed, don't check uniqueness
+        $this->siswaValidationRules['unique_code']['rules'] = 'required|exact_length[10]';
+    }
+   
+    // validasi
+    if (!$this->validate($this->siswaValidationRules)) {
+        $siswa = $this->siswaModel->getSiswaById($idSiswa);
+        $kelas = $this->kelasModel->getDataKelas();
 
-         $data = [
+        $data = [
             'data' => $siswa,
             'kelas' => $kelas,
             'ctx' => 'siswa',
             'title' => 'Edit Siswa',
             'validation' => $this->validator,
-            'oldInput' => $this->request->getVar()
-         ];
-         return view('/admin/data/edit/edit-data-siswa', $data);
-      }
+            'oldInput' => $this->request->getVar(),
+        ];
+        return view('/admin/data/edit/edit-data-siswa', $data);
+    }
 
-      // update
-      $result = $this->siswaModel->updateSiswa(
-         id: $idSiswa,
-         nis: $this->request->getVar('nis'),
-         nama: $this->request->getVar('nama'),
-         idKelas: intval($this->request->getVar('id_kelas')),
-         jenisKelamin: $this->request->getVar('jk'),
-         noHp: $this->request->getVar('no_hp'),
-      );
+    // update
+    $result = $this->siswaModel->updateSiswa(
+        id: $idSiswa,
+        nis: $this->request->getVar('nis'),
+        nama: $this->request->getVar('nama'),
+        idKelas: intval($this->request->getVar('id_kelas')),
+        jenisKelamin: $this->request->getVar('jk'),
+        tglLahir: $this->request->getVar('tgl_lahir'),    // Tambahkan tanggal lahir
+        alamat: $this->request->getVar('alamat'),
+        noHp: $this->request->getVar('no_hp'),
+        uniqueCode: $this->request->getVar('unique_code')
+    );
 
-      if ($result) {
-         session()->setFlashdata([
+    if ($result) {
+        session()->setFlashdata([
             'msg' => 'Edit data berhasil',
             'error' => false
-         ]);
-         return redirect()->to('/admin/siswa');
-      }
+        ]);
+        return redirect()->to('/admin/siswa');
+    }
 
-      session()->setFlashdata([
-         'msg' => 'Gagal mengubah data',
-         'error' => true
-      ]);
-      return redirect()->to('/admin/siswa/edit/' . $idSiswa);
-   }
+    session()->setFlashdata([
+        'msg' => 'Gagal mengubah data',
+        'error' => true
+    ]);
+    return redirect()->to('/admin/siswa/edit/' . $idSiswa);
+}
 
    public function delete($id)
    {
@@ -276,26 +314,40 @@ class DataSiswa extends BaseController
    /**
     * Import CSV Item Post
     */
-   public function importCSVItemPost()
-   {
-      $txtFileName = inputPost('txtFileName');
-      $index = inputPost('index');
-      $siswa = $this->siswaModel->importCSVItem($txtFileName, $index);
-      if (!empty($siswa)) {
-         $data = [
-            'result' => 1,
-            'siswa' => $siswa,
-            'index' => $index
-         ];
-         echo json_encode($data);
-      } else {
-         $data = [
+/**
+ * Import CSV Item Post
+ */
+public function importCSVItemPost()
+{
+    $txtFileName = inputPost('txtFileName');
+    $index = inputPost('index');
+    
+    try {
+        $siswa = $this->siswaModel->importCSVItem($txtFileName, $index);
+        if (!empty($siswa)) {
+            $data = [
+                'result' => 1,
+                'siswa' => $siswa,
+                'index' => $index
+            ];
+            echo json_encode($data);
+        } else {
+            $data = [
+                'result' => 0,
+                'index' => $index,
+                'message' => 'Data siswa tidak dapat diimpor'
+            ];
+            echo json_encode($data);
+        }
+    } catch (\Exception $e) {
+        $data = [
             'result' => 0,
-            'index' => $index
-         ];
-         echo json_encode($data);
-      }
-   }
+            'index' => $index,
+            'message' => 'Error: ' . $e->getMessage()
+        ];
+        echo json_encode($data);
+    }
+}
 
    /**
     * Download CSV File Post

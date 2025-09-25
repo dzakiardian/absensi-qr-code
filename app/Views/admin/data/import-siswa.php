@@ -62,14 +62,29 @@
                             <div class="card-header card-header-tabs card-header-primary">
                                 <h4 class="card-title"><b>Help Documents</b></h4>
                                 <p class="card-category">documents to generate your CSV file</p>
+                                
                             </div>
+                            <!-- Tambahkan pada bagian "Help Documents" di import-siswa.php -->
                             <div class="card-body">
                                 <form action="<?= base_url('admin/siswa/downloadCSVFilePost'); ?>" method="post">
                                     <?= csrf_field(); ?>
                                     <button type="button" class="btn btn-success btn-block" data-toggle="modal" data-target="#modalKelas">List Kelas</button>
                                     <button class="btn btn-success btn-block" name="submit" value="csv_siswa_template">Download CSV Template</button>
                                 </form>
+                                <div class="mt-3">
+                                    <h5>Petunjuk Pengisian:</h5>
+                                    <ul class="text-muted">
+                                        <li>NIS: Nomor Induk Siswa (angka)</li>
+                                        <li>Nama Siswa: Nama lengkap siswa</li>
+                                        <li>ID Kelas: Gunakan ID dari List Kelas</li>
+                                        <li>Jenis Kelamin: "Laki-laki" atau "Perempuan" (bisa juga "L" atau "P")</li>
+                                        <li>Alamat: Alamat lengkap siswa</li>
+                                        <li>No HP: Nomor telepon siswa</li>
+                                        <li>Unique Code: Kode RFID (harus 10 karakter dan unik)</li>
+                                    </ul>
+                                </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
